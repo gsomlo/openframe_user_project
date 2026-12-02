@@ -1,0 +1,3 @@
+---
+Tests:
+    - {name: midterm_tx, sim: RTL}
