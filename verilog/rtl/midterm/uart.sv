@@ -268,7 +268,7 @@ module uart_rx (
 			// to `Start`, but benign otherwise:
 			sample_ctNext = 1;
 			// did we already find a falling edge?
-			stateNext = crt_rxd ? Edge : Start;
+			if (crt_rxd) stateNext = Edge; else stateNext = Start;
 		    end else if (&sample_ct) begin
 			// sample_ct == 8 w/o meeting stop bit (high)
 			// hold time: glitching `rxd` line, failure to

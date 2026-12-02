@@ -31,7 +31,7 @@ module keycode_to_char (
 
 	// select indexed slice from key vector (out_char = key[idx]):
 	vec_slice_sel #(
-		.SL($bits(out_char)),  // slices are one byte in width
+		.SL(8),  // slices are one byte in width
 		.NS(kbd_pkg::BW), // there are BW byte-sized slices in a vector
 		.MSF(0)  // we want the least-significant byte at index 0
 	) inst_vec_slice_sel (
