@@ -14,6 +14,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 `default_nettype none
+
 /*
  *-------------------------------------------------------------
  *
@@ -28,7 +29,6 @@
  *
  *-------------------------------------------------------------
  */
-
 module openframe_project_wrapper (
 `ifdef USE_POWER_PINS
     inout vdda,		// User area 0 3.3V supply
@@ -102,18 +102,10 @@ module openframe_project_wrapper (
     input  [`OPENFRAME_IO_PADS-1:0] gpio_loopback_one,
     input  [`OPENFRAME_IO_PADS-1:0] gpio_loopback_zero
 );
-        wire clk;
-	wire rst;
-	wire [10:0] out;
-
-	user_proj_timer mprj (
-`ifdef USE_POWER_PINS
-		.vccd1(vccd1),
-		.vssd1(vssd1),
-`endif
-        .wb_clk_i(clk),
-        .wb_rst_i(rst),
-        .io_out(out[10:0])
+	wire pin_clk;
+	wire pin_rst;
+	wire  [3:0] midterm_in;
+	wire [28:0] midterm_out;
 
 	    /* NOTE:  Openframe signals not used in picosoc:	*/
 	    /* porb_h:    3.3V domain signal			*/
@@ -121,6 +113,18 @@ module openframe_project_wrapper (
 	    /* gpio_in_h: 3.3V domain signals			*/
 	    /* analog_io: analog signals			*/
 	    /* analog_noesd_io: analog signals			*/
+
+	// main project module:
+	user_proj_midterm mprj (
+`ifdef USE_POWER_PINS
+		.vccd1(vccd1),
+		.vssd1(vssd1),
+`endif // USE_POWER_PINS
+		.io_in(midterm_in),
+		.io_out(midterm_out),
+
+		.pin_clk_i(pin_clk),
+		.pin_rst_i(pin_rst)
 	);
 
 	(* keep *) vccd1_connection vccd1_connection ();
@@ -136,7 +140,7 @@ module openframe_project_wrapper (
 
         CF_gpio_config #(.MODE(3'd1)) gpio_clk_config ( // clk input at gpio 0
           .io_out(),
-          .io_in(clk),
+          .io_in(pin_clk),
           .io_oeb(),
           .gpio_zero(gpio_loopback_zero[0]),
           .gpio_one(gpio_loopback_one[0]),
@@ -154,9 +158,9 @@ module openframe_project_wrapper (
           .gpio_holdover(gpio_holdover[0])
         );
         
-	CF_gpio_config #(.MODE(3'd3)) gpio_rst_config ( // rst pull up input at gpio 1
+	CF_gpio_config #(.MODE(3'd2)) gpio_rst_config ( // rst pdown in @ gpio 1
           .io_out(),
-          .io_in(rst),
+          .io_in(pin_rst),
           .io_oeb(),
           .gpio_zero(gpio_loopback_zero[1]),
           .gpio_one(gpio_loopback_one[1]),
@@ -175,11 +179,12 @@ module openframe_project_wrapper (
         );
 
 	genvar i;
+
         generate
-          for (i = 0; i <= 10; i = i + 1) begin : gpio_out_config
-            CF_gpio_config #(.MODE(3'd4)) u_cfg (
-              .io_out(out[i]),
-              .io_in(),
+          for (i = 0; i < 4; i++) begin : gpio_in_cfg
+            CF_gpio_config #(.MODE(3'd1)) gpio_in_config (
+              .io_out(),
+              .io_in(midterm_in[i]),
               .io_oeb(),
               .gpio_zero(gpio_loopback_zero[i + 2]),
               .gpio_one(gpio_loopback_one[i + 2]),
@@ -199,27 +204,50 @@ module openframe_project_wrapper (
           end
         endgenerate
 
-        genvar j;
         generate
-          for (j = 13; j < `OPENFRAME_IO_PADS; j = j + 1) begin : gpio_unused
-            CF_gpio_config #(.MODE(3'd0)) u_cfg (
+          for (i = 0; i < 29; i++) begin : gpio_out_cfg
+            CF_gpio_config #(.MODE(3'd4)) gpio_out_config (
+              .io_out(midterm_out[i]),
+              .io_in(),
+              .io_oeb(),
+              .gpio_zero(gpio_loopback_zero[i + 6]),
+              .gpio_one(gpio_loopback_one[i + 6]),
+              .gpio_in(gpio_in[i + 6]),
+              .gpio_dm({gpio_dm2[i + 6], gpio_dm1[i + 6], gpio_dm0[i + 6]}),
+              .gpio_inp_dis(gpio_inp_dis[i + 6]),
+              .gpio_oeb_out(gpio_oeb[i + 6]),
+              .gpio_out_val(gpio_out[i + 6]),
+              .gpio_analog_en(gpio_analog_en[i + 6]),
+              .gpio_analog_sel(gpio_analog_sel[i + 6]),
+              .gpio_analog_pol(gpio_analog_pol[i + 6]),
+              .gpio_ib_mode_sel(gpio_ib_mode_sel[i + 6]),
+              .gpio_vtrip_sel(gpio_vtrip_sel[i + 6]),
+              .gpio_slow_sel(gpio_slow_sel[i + 6]),
+              .gpio_holdover(gpio_holdover[i + 6])
+            );
+          end
+        endgenerate
+
+        generate
+          for (i = 35; i < `OPENFRAME_IO_PADS; i++) begin : gpio_unused_cfg
+            CF_gpio_config #(.MODE(3'd0)) gpio_u_cfg (
               .io_out(),
               .io_in(),
               .io_oeb(),
-              .gpio_zero(gpio_loopback_zero[j]),
-              .gpio_one(gpio_loopback_one[j]),
-              .gpio_in(gpio_in[j]),
-              .gpio_dm({gpio_dm2[j], gpio_dm1[j], gpio_dm0[j]}),
-              .gpio_inp_dis(gpio_inp_dis[j]),
-              .gpio_oeb_out(gpio_oeb[j]),
-              .gpio_out_val(gpio_out[j]),
-              .gpio_analog_en(gpio_analog_en[j]),
-              .gpio_analog_sel(gpio_analog_sel[j]),
-              .gpio_analog_pol(gpio_analog_pol[j]),
-              .gpio_ib_mode_sel(gpio_ib_mode_sel[j]),
-              .gpio_vtrip_sel(gpio_vtrip_sel[j]),
-              .gpio_slow_sel(gpio_slow_sel[j]),
-              .gpio_holdover(gpio_holdover[j])
+              .gpio_zero(gpio_loopback_zero[i]),
+              .gpio_one(gpio_loopback_one[i]),
+              .gpio_in(gpio_in[i]),
+              .gpio_dm({gpio_dm2[i], gpio_dm1[i], gpio_dm0[i]}),
+              .gpio_inp_dis(gpio_inp_dis[i]),
+              .gpio_oeb_out(gpio_oeb[i]),
+              .gpio_out_val(gpio_out[i]),
+              .gpio_analog_en(gpio_analog_en[i]),
+              .gpio_analog_sel(gpio_analog_sel[i]),
+              .gpio_analog_pol(gpio_analog_pol[i]),
+              .gpio_ib_mode_sel(gpio_ib_mode_sel[i]),
+              .gpio_vtrip_sel(gpio_vtrip_sel[i]),
+              .gpio_slow_sel(gpio_slow_sel[i]),
+              .gpio_holdover(gpio_holdover[i])
             );
           end
         endgenerate
