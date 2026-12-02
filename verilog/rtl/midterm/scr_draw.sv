@@ -590,7 +590,8 @@ module glyph_font_lookup (
 
 	// valid/ready "lookahead" sync fifo:
 	valid_ready_sync_fifo #(
-		.DW(video_pkg::CHR_HIGH + $bits(video_pkg::pass_attr_t)),
+		.DW(video_pkg::CHR_HIGH + 21),
+		//.DW(video_pkg::CHR_HIGH + $bits(video_pkg::pass_attr_t)),
 		.PW(2), // min. required size for optimal throughput
 		.ENABLE_I_READY_2(1) // `i_ready` = min. *two* free fifo slots!
 	) inst_lookahead_sync_fifo (
