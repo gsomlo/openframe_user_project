@@ -3,4 +3,5 @@
 # Add one entry per cocotb test under verilog/dv/cocotb/<name>/.
 Tests:
     - {name: hello_world, sim: RTL}
-    - {name: timer, sim: RTL}
+    - {name: midterm_tx, sim: RTL}
+    - {name: midterm_rx, sim: RTL}

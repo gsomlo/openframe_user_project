@@ -2,6 +2,21 @@
 -v $(USER_PROJECT_VERILOG)/../ip/CF_gpio_config/rtl/CF_gpio_config.v
 -v $(USER_PROJECT_VERILOG)/rtl/vccd1_connection.v
 -v $(USER_PROJECT_VERILOG)/rtl/vssd1_connection.v
--v $(USER_PROJECT_VERILOG)/rtl/timer.v
--v $(USER_PROJECT_VERILOG)/rtl/user_proj_timer.v
+-v -I $(USER_PROJECT_VERILOG)/rtl/midterm $(USER_PROJECT_VERILOG)/rtl/midterm/ansi_palette.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/kbd_context.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/kbd_layout.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/key2byte.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/ps2rx.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/scr_draw.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/syncmem.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/terminal.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/uart.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/valid_ready.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/vec_slice_sel.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/vga.sv
+-v $(USER_PROJECT_VERILOG)/rtl/midterm/vt52.sv
+-v $(USER_PROJECT_VERILOG)/rtl/user_proj_midterm.v
 -v $(USER_PROJECT_VERILOG)/rtl/openframe_project_wrapper.v
+-v $(USER_PROJECT_VERILOG)/../ip/CF_ROM_SYNC/build/CF_ROM_SYNC_sim.v
+-v $(USER_PROJECT_VERILOG)/../ip/CF_SRAM_1024x32/hdl/CF_SRAM_1024x32.v
+-v $(USER_PROJECT_VERILOG)/../ip/CF_SRAM_1024x32/hdl/beh_models/CF_SRAM_1024x32.tt_180V_25C.v
