@@ -302,7 +302,7 @@ module scr_display_buf (
 	ready_valid_sram_ext #(
 		.AW(video_pkg::SCR_BUF_AW),
 		.DW(video_pkg::SCR_BUF_DW), // alias for `$bits(glyph_box_t)`
-		.TW($bits({i_col, i_border, i_cursor, i_done}))
+		.TW(video_pkg::CHR_WCW + 3)
 	) inst_ready_valid_sram_ext (
 		.i_addr((render) ? i_addr : w_addr),
 		.i_wren(update),
@@ -590,7 +590,7 @@ module glyph_font_lookup (
 
 	// valid/ready "lookahead" sync fifo:
 	valid_ready_sync_fifo #(
-		.DW($bits(o_col_bits)+$bits(o_attr)),
+		.DW(video_pkg::CHR_HIGH + $bits(video_pkg::pass_attr_t)),
 		.PW(2), // min. required size for optimal throughput
 		.ENABLE_I_READY_2(1) // `i_ready` = min. *two* free fifo slots!
 	) inst_lookahead_sync_fifo (
