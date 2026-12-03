@@ -116,6 +116,44 @@ if { $::env(FP_PDN_CORE_RING) == 1 } {
         -core_offset "$::env(FP_PDN_CORE_RING_VOFFSET) $::env(FP_PDN_CORE_RING_HOFFSET)"
 }
 
+# ---------------------------------------------------------------------------
+# Raw CF_SRAM_1024x32 macros
+#
+# The SRAM exposes its power pins (vpwra/vpwrm/vpwrp/vpb, vgnd/vnb) only as
+# thin horizontal met2 rails, so the default macro grid below (which only
+# drops vias between met4 and met5) never reaches them.
+#
+# Give the SRAM its own grid: vertical met4 straps across the macro, a
+# stacked via (via2 + via3) from every met2 power rail up to those straps,
+# and vias from the straps up to the horizontal met5 straps of the core grid.
+# Which SRAM pin goes to which net comes from FP_PDN_MACRO_HOOKS.
+# ---------------------------------------------------------------------------
+define_pdn_grid \
+    -macro \
+    -cells CF_SRAM_1024x32 \
+    -name sram_grid \
+    -starts_with POWER \
+    -halo "$::env(FP_PDN_HORIZONTAL_HALO) $::env(FP_PDN_VERTICAL_HALO)"
+
+add_pdn_stripe \
+    -grid sram_grid \
+    -layer $::env(FP_PDN_VERTICAL_LAYER) \
+    -width $::env(FP_PDN_VWIDTH) \
+    -pitch $::env(FP_PDN_VPITCH) \
+    -offset $::env(FP_PDN_VOFFSET) \
+    -spacing $::env(FP_PDN_VSPACING) \
+    -starts_with POWER
+
+add_pdn_connect \
+    -grid sram_grid \
+    -layers "met2 $::env(FP_PDN_VERTICAL_LAYER)"
+
+add_pdn_connect \
+    -grid sram_grid \
+    -layers "$::env(FP_PDN_VERTICAL_LAYER) $::env(FP_PDN_HORIZONTAL_LAYER)"
+
+# Every other macro (CF_ROM_SYNC, vccd1/vssd1_connection, ...) has met4 power
+# pins and keeps using the default macro grid.
 define_pdn_grid \
     -macro \
     -default \
